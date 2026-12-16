@@ -1,6 +1,6 @@
 ---
 name: project-clipboard-sync
-description: How clipboard sync between the Windows desktop, the MacBook and the iPhone is set up (ClipCascade + Universal Clipboard), and the fixes it needed
+description: How clipboard sync between the Windows desktop, the MacBook and the iPhone is set up (ClipCascade + Universal Clipboard), the fixes it needed, and the Mac client relaunch a server restart needs
 metadata:
   type: project
 ---
@@ -17,5 +17,8 @@ Clipboard sync across the Windows desktop, the MacBook and the iPhone has been w
 **Fixes it needed:**
 - **Universal Clipboard on macOS 27 (iPhone → Mac broken, Mac → iPhone working).** Fixed with the `ClipboardSharingEnabled` workaround in `apple-universal-clipboard.md`; the key was missing on this Mac. The Mac-side steps (`defaults write`, `killall useractivityd`) were confirmed done. The iPhone steps were passed to the user, who then reported sync working on every device; whether each of them was done was not confirmed, and which step fixed it was not isolated.
 - **Parsec's own clipboard sync** was set off on the desktop so it does not fight ClipCascade: `app_copy_paste = false`, which after Parsec's restart is in `%APPDATA%\Parsec\config.json`. Whether Parsec actually stopped sharing the clipboard was not tested. How the setting is applied, how Parsec is restarted, and what is still unknown about the option are in `parsec-host-config.md`.
+
+**Known issue:**
+- **A server restart strands the Mac client.** The server keeps login sessions in memory (only users persist, in its H2 file), so any restart of the container, the WSL VM or the desktop invalidates every client's cookie. The Windows client restarts with the desktop and logs in fresh. The Mac client keeps its dead cookie and never logs in again: its log (`~/Library/Application Support/ClipCascade/clipcascade_log.log`, rewritten on each launch) loops on `Server discovery endpoint /server-mode returned invalid JSON (HTTP 200)`, because `/server-mode` answers unauthenticated requests with a 302 to `/login`. Quitting and relaunching the Mac app fixes it; on 2026-12-12 it logged `Login successful` 30 s after the relaunch, after being stranded since a desktop reboot on 2026-12-10.
 
 **How to apply:** when clipboard sync breaks, test each hop on its own (desktop ↔ Mac through ClipCascade, Mac ↔ iPhone natively with Cmd+V) before blaming the relay.
