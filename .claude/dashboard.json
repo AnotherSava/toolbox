@@ -1,0 +1,11 @@
+{
+  "leftovers": {
+    "rules": [
+      {
+        "image": "ClipCascade",
+        "action": "keep",
+        "show": false
+      }
+    ]
+  }
+}
